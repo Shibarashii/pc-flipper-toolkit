@@ -405,7 +405,7 @@ runs a minute at most.
 post it as it is (the spec's success criteria 1–6).
 
 ### Phase 29: Slow zooms on the video's details ([specs/demo-video.md](demo-video.md))
-- [ ] T73: The camera eases in on the profit and holds while the page is still
+- [x] T73: The camera eases in on the profit and holds while the page is still
 - [ ] T74: Focus beats on the bundle row, the shop results and the listing; the final render
 
 ```

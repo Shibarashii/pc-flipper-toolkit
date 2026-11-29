@@ -2,15 +2,21 @@
 // a step. Step 7 is the end card, after the recording.
 import type { VideoEvent } from "./events.ts";
 
-export const steps: Record<number, { caption: string }> = {
+/** The camera's zoom at a step's focus beat, and how long the beat holds still, in seconds. */
+type Focus = { zoom: number; hold: number };
+
+export const steps: Record<number, { caption: string; focus?: Focus }> = {
   1: { caption: "Flip PCs? Know what each one really made you." }, // Try the demo
   2: { caption: "Every flip in one place" }, // the build's row
   3: { caption: "Bought a bundle? Log it as one price." }, // the bundle's fields
   4: { caption: "Check today's shop prices" }, // the part form and its shop results
-  5: { caption: "Know your profit, to the peso" }, // the selling price, the profit
+  5: { caption: "Know your profit, to the peso", focus: { zoom: 1.5, hold: 2.5 } }, // the profit
   6: { caption: "Post the listing in one tap" }, // the listing dialog
   7: { caption: "Track your profit on every PC you flip" }, // the end card
 };
+
+export const MOVE = 1; // seconds the camera takes to go in or out
+export const STILL = 0.5; // seconds the page is still before the camera goes in and after it's out
 
 const FADE = 0.3; // seconds each side of a change of step
 
@@ -41,3 +47,7 @@ export function captionAt(t: number, events: VideoEvent[]): { text: string; opac
     opacity: Math.max(0, Math.min(1, fadeIn, fadeOut)),
   };
 }
+
+/** How far in the camera goes at a focus beat at time t, from its step. */
+export const zoomAt = (events: VideoEvent[]) => (t: number) =>
+  steps[stepAt(t, events)]?.focus?.zoom ?? 1.5;

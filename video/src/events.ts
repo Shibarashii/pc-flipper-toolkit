@@ -2,17 +2,19 @@
 // Positions are CSS pixels in the 1280×720 viewport; times are seconds from the video's start.
 
 export type VideoEvent =
-  // "type": a key typed into the field at (x, y); "look": the cursor resting on something
-  // worth seeing.
-  | { t: number; type: "move" | "click" | "type" | "look"; x: number; y: number }
-  | { t: number; type: "step"; step: number };
+  // "type": a key typed into the field at (x, y).
+  | { t: number; type: "move" | "click" | "type"; x: number; y: number }
+  | { t: number; type: "step"; step: number }
+  // A focus beat: the camera is in on this box from t to end, and moves in the second either
+  // side; the page and cursor stay still throughout.
+  | { t: number; type: "focus"; x: number; y: number; width: number; height: number; end: number };
 
-export type PointEvent = Extract<VideoEvent, { x: number }>;
+export type PointEvent = Extract<VideoEvent, { type: "move" | "click" | "type" }>;
 
 export type EventLog = { duration: number; scale?: number; events: VideoEvent[] };
 
 const points = (events: VideoEvent[]) =>
-  events.filter((e): e is PointEvent => e.type !== "step");
+  events.filter((e): e is PointEvent => e.type !== "step" && e.type !== "focus");
 
 /** The cursor at time t: a straight line between the logged points around it. */
 export function cursorAt(t: number, events: VideoEvent[]): { x: number; y: number } {
