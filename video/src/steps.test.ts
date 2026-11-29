@@ -39,3 +39,9 @@ test("a caption's reading time grows with its words, at about 3 words a second",
 test("even the longest caption gets over 4 seconds", () => {
   expect(readingTime(steps[1].caption)).toBeGreaterThan(4);
 });
+
+test("only steps 3–6 have a focus beat, and the shop results hold longest", () => {
+  const beats = Object.entries(steps).filter(([, s]) => s.focus).map(([n]) => Number(n));
+  expect(beats).toEqual([3, 4, 5, 6]);
+  for (const n of [3, 5, 6]) expect(steps[4].focus!.hold).toBeGreaterThan(steps[n].focus!.hold);
+});

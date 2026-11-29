@@ -2346,7 +2346,7 @@ change under `frontend/` or `backend/`, no new dependency.
   spring (5 Vitest tests, written first). Recording 34.4 s, render 39.4 s; T74's three beats
   bring it to the spec's 48–60 s.
 
-### - [ ] T74: Focus beats on the bundle row, the shop results and the listing; the final render
+### - [x] T74: Focus beats on the bundle row, the shop results and the listing; the final render
 
 **Description:**
 - `record.ts`: three more `focus` steps: the new bundle's row after Save (step 3), the shop
@@ -2355,19 +2355,26 @@ change under `frontend/` or `backend/`, no new dependency.
 - Re-record and render the final MP4.
 
 **Acceptance criteria:**
-- [ ] Exactly four zooms, at the four beats in the spec's table, and no other camera move
-- [ ] Each beat's text reads in a still at 390 px wide (raise that beat's zoom, 1.8× at most,
+- [x] Exactly four zooms, at the four beats in the spec's table, and no other camera move
+- [x] Each beat's text reads in a still at 390 px wide (raise that beat's zoom, 1.8× at most,
   if not)
-- [ ] The MP4 is 1920×1080, 30 fps, 48–60 seconds (spec criterion 1)
+- [x] The MP4 is 1920×1080, 30 fps, 48–60 seconds (spec criterion 1)
 
 **Verification:**
-- [ ] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
-- [ ] `ffprobe out/demo.mp4` shows the size, frame rate and length
-- [ ] A still of each beat at 390 px
+- [x] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
+- [x] `ffprobe out/demo.mp4` shows the size, frame rate and length
+- [x] A still of each beat at 390 px
 
 **Dependencies:** T73
 **Files:** `video/record.ts`, `video/src/steps.ts`
 **Scope:** S
+- Built 2026-11-29: 1920×1080, 30 fps, 55.9 s (50.9 s of recording and the end card). The
+  bundle beat frames the name and "₱7,500.00 not assigned" together (`focus` takes several
+  elements and frames the box around them). The listing beat frames the text and "Copied",
+  not the whole dialog, which is taller than the window allows. At 1.5× the shop results'
+  prices were too small at 390 px, so that beat is 1.8× (`steps.ts`, no re-record needed).
+  One more Vitest test, written first: only steps 3–6 have a beat, the shop results hold
+  longest.
 
 ### Checkpoint 27: Zooms only where they help
 - [ ] The spec's success criteria 1–5 pass on the final MP4
