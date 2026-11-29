@@ -2311,7 +2311,7 @@ Spec: [specs/demo-video.md](demo-video.md) (changed and approved 2026-11-29). Id
 [specs/ideas/video-detail-zooms.md](ideas/video-detail-zooms.md). Only `video/` changes: no
 change under `frontend/` or `backend/`, no new dependency.
 
-### - [ ] T73: The camera eases in on the profit and holds while the page is still
+### - [x] T73: The camera eases in on the profit and holds while the page is still
 
 **Description:**
 - `record.ts`: a `focus(page, target, hold)` step: the cursor rests just beside the element
@@ -2326,20 +2326,25 @@ change under `frontend/` or `backend/`, no new dependency.
   `Demo.tsx` puts the camera back between the window and the recording and cursor.
 
 **Acceptance criteria:**
-- [ ] The camera is at 1× except around a focus beat; it eases in and out over about 1 s and
+- [x] The camera is at 1× except around a focus beat; it eases in and out over about 1 s and
   holds still in between, with the profit and margin fully in view
-- [ ] The page and cursor don't move while the camera does or while it holds
-- [ ] The profit reads clearly in a still at phone width (390 px)
+- [x] The page and cursor don't move while the camera does or while it holds
+- [x] The profit reads clearly in a still at phone width (390 px)
 
 **Verification:**
-- [ ] Vitest tests first: 1× before, between and after beats; in at the zoom with the box in view
+- [x] Vitest tests first: 1× before, between and after beats; in at the zoom with the box in view
   during a hold; never past the edges; no frame-to-frame jump in zoom
-- [ ] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
-- [ ] Stills before, during and after the beat, and one at 390 px
+- [x] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
+- [x] Stills before, during and after the beat, and one at 390 px
 
 **Dependencies:** T72
 **Files:** `video/record.ts`, `video/src/camera.ts`, `video/src/camera.test.ts`, `video/src/events.ts`, `video/src/steps.ts`, `video/src/Demo.tsx`
 **Scope:** M
+- Built 2026-11-29: the beat frames the profit's box (its label, the figure and the margin,
+  320×137 px) at 1.5×; near the window's right edge, so the view is clamped there. `lookAt`
+  and the `look` event are gone. The camera is a plain eased move between fixed framings, no
+  spring (5 Vitest tests, written first). Recording 34.4 s, render 39.4 s; T74's three beats
+  bring it to the spec's 48–60 s.
 
 ### - [ ] T74: Focus beats on the bundle row, the shop results and the listing; the final render
 

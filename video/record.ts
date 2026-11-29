@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { chromium, expect, type Locator, type Page } from "@playwright/test";
 import type { VideoEvent } from "./src/events.ts";
-import { readingTime, steps as captions } from "./src/steps.ts";
+import { MOVE, readingTime, STILL, steps as captions } from "./src/steps.ts";
 
 const SITE = "https://pc-flipper-toolkit.vercel.app";
 const API = "https://pc-flipper-toolkit.onrender.com/api/schema/";
@@ -105,16 +105,19 @@ async function typeInto(page: Page, field: Locator, text: string, fast = false) 
   }
 }
 
-/** Rests the cursor just right of something worth seeing (so it doesn't hide it), for
- * `ms`. */
-async function lookAt(page: Page, target: Locator, ms: number) {
+/** A focus beat (specs/demo-video.md#look): the cursor rests just right of the element, so it
+ * doesn't hide it; then the page and cursor stay still while the camera eases in, holds for
+ * the step's `focus.hold` and eases back out. */
+async function focus(page: Page, target: Locator) {
+  const last = events.findLast((e) => e.type === "step");
+  const beat = last?.type === "step" ? captions[last.step].focus : undefined;
+  if (!beat) throw new Error(`Step ${last?.type === "step" ? last.step : 0} has no focus in steps.ts`);
   const box = await reveal(page, target);
   await moveTo(page, box.x + box.width + 24, box.y + box.height / 2, 600);
-  const until = now() + ms / 1000;
-  while (now() < until) {
-    events.push({ t: now(), type: "look", ...at });
-    await pause(page, 200);
-  }
+  await pause(page, (STILL + MOVE) * 1000);
+  const t = now();
+  events.push({ t, type: "focus", ...box, end: t + beat.hold });
+  await pause(page, (beat.hold + MOVE + STILL) * 1000);
 }
 
 /** Points at a native select and picks an option (its own pop-up isn't in screenshots). */
@@ -292,7 +295,7 @@ async function steps(page: Page) {
   const summary = page.getByRole("region", { name: "Summary", exact: true });
   const margin = summary.getByText(/% margin$/);
   await margin.waitFor();
-  await lookAt(page, summary.getByText(/^\+₱/), 1800);
+  await focus(page, margin.locator("..")); // the profit, its label and the margin
 
   // Step 6: the listing, copied in one tap.
   await step(page, 6);
