@@ -2304,3 +2304,68 @@ lists (approved with it).
 - [ ] The author watches it muted, at full size and on a phone, and would post it as it is
   (criterion 6)
 - [ ] CI is green on `main`
+
+## Phase 29: Slow zooms on the video's details
+
+Spec: [specs/demo-video.md](demo-video.md) (changed and approved 2026-11-29). Idea:
+[specs/ideas/video-detail-zooms.md](ideas/video-detail-zooms.md). Only `video/` changes: no
+change under `frontend/` or `backend/`, no new dependency.
+
+### - [ ] T73: The camera eases in on the profit and holds while the page is still
+
+**Description:**
+- `record.ts`: a `focus(page, target, hold)` step: the cursor rests just beside the element
+  (as `lookAt` does now), ½ s of stillness, then a `focus` event with the element's box and the
+  hold's start and end; the page and cursor wait through the zoom in, the hold and the zoom out,
+  then ½ s more. It replaces step 5's `lookAt` on the profit, which is removed if nothing else
+  uses it.
+- `src/camera.ts`: `cameraAt(t, events)` from `focus` events only: 1× on the whole window
+  outside them; an eased (in-out, no bounce) move over about 1 s to frame the box at the beat's
+  zoom; still during the hold; the same back out. Clamped inside the window's edges.
+- `steps.ts`: the zoom (1.5×), the move time (1 s) and each beat's hold, next to the captions.
+  `Demo.tsx` puts the camera back between the window and the recording and cursor.
+
+**Acceptance criteria:**
+- [ ] The camera is at 1× except around a focus beat; it eases in and out over about 1 s and
+  holds still in between, with the profit and margin fully in view
+- [ ] The page and cursor don't move while the camera does or while it holds
+- [ ] The profit reads clearly in a still at phone width (390 px)
+
+**Verification:**
+- [ ] Vitest tests first: 1× before, between and after beats; in at the zoom with the box in view
+  during a hold; never past the edges; no frame-to-frame jump in zoom
+- [ ] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
+- [ ] Stills before, during and after the beat, and one at 390 px
+
+**Dependencies:** T72
+**Files:** `video/record.ts`, `video/src/camera.ts`, `video/src/camera.test.ts`, `video/src/events.ts`, `video/src/steps.ts`, `video/src/Demo.tsx`
+**Scope:** M
+
+### - [ ] T74: Focus beats on the bundle row, the shop results and the listing; the final render
+
+**Description:**
+- `record.ts`: three more `focus` steps: the new bundle's row after Save (step 3), the shop
+  results pop-up before one is picked (step 4, a 3 s hold), and the dialog's listing text once
+  "Copied" shows (step 6).
+- Re-record and render the final MP4.
+
+**Acceptance criteria:**
+- [ ] Exactly four zooms, at the four beats in the spec's table, and no other camera move
+- [ ] Each beat's text reads in a still at 390 px wide (raise that beat's zoom, 1.8× at most,
+  if not)
+- [ ] The MP4 is 1920×1080, 30 fps, 48–60 seconds (spec criterion 1)
+
+**Verification:**
+- [ ] `npm test`, `npm run lint`, `npm run record` and `npm run render` pass
+- [ ] `ffprobe out/demo.mp4` shows the size, frame rate and length
+- [ ] A still of each beat at 390 px
+
+**Dependencies:** T73
+**Files:** `video/record.ts`, `video/src/steps.ts`
+**Scope:** S
+
+### Checkpoint 27: Zooms only where they help
+- [ ] The spec's success criteria 1–5 pass on the final MP4
+- [ ] The author watches it muted, at full size and on a phone, and would post it as it is
+  (criterion 6). This replaces Checkpoint 26.
+- [ ] CI is green on `main`

@@ -404,6 +404,23 @@ runs a minute at most.
 **Checkpoint 26:** the author watches the final MP4 muted, at full size and on a phone, and would
 post it as it is (the spec's success criteria 1–6).
 
+### Phase 29: Slow zooms on the video's details ([specs/demo-video.md](demo-video.md))
+- [ ] T73: The camera eases in on the profit and holds while the page is still
+- [ ] T74: Focus beats on the bundle row, the shop results and the listing; the final render
+
+```
+T73 camera + profit beat ── T74 three more beats + render ── Checkpoint 27
+```
+Only `video/` changes: no change under `frontend/` or `backend/`, no new dependency. T73 builds
+the whole path on one beat first (the recorder's `focus` event, `camera.ts` from those events
+only, the hold in `Demo.tsx`), replacing the profit's `lookAt`; T74 adds the other three and
+re-records. The camera is new code: the first camera (T69) followed every click on a spring,
+and that is what the author found distracting. One PR per task; each recording makes one demo
+account.
+
+**Checkpoint 27:** the author watches the final MP4 muted, at full size and on a phone, and
+would post it as it is. It replaces Checkpoint 26, whose video it changes.
+
 ## Risks and Mitigations
 
 | Risk | Impact | Mitigation |
@@ -469,6 +486,9 @@ post it as it is (the spec's success criteria 1–6).
 | Render is asleep, so the waking note shows in the recording | Med | The recorder asks the API until it answers before opening the site (T68) |
 | Repeated recordings hit the limit of 10 log-ins a minute | Low | One demo per run; the recorder stops on a 429 instead of retrying |
 | Clipboard access is refused in headless Chromium, so "Copied" never shows | Low | The recorder grants `clipboard-write` to the site's origin (T71) |
+| The zooms feel as distracting as the first camera's | High (the reason it was removed) | The camera moves only at the four logged beats, eased over ~1 s with the page still on both sides; nothing else moves it, and a test checks 1× outside the beats (T73) |
+| 1.5× still leaves the shop results too small on a phone | Med | Stills at 390 px wide of each beat; if one blurs, raise that beat's zoom in `steps.ts` (1.8× at most) (T74) |
+| The video grows past 60 s | Low | The hold lengths live in `steps.ts`; T74 checks the length with `ffprobe` and trims holds first, then pauses |
 
 ## Open Questions
 
