@@ -310,7 +310,7 @@ async function steps(page: Page) {
   const summary = page.getByRole("region", { name: "Summary", exact: true });
   const margin = summary.getByText(/% margin$/);
   await margin.waitFor();
-  await focus(page, margin.locator("..")); // the profit, its label and the margin
+  await focus(page, summary); // the whole Summary: the profit, the margin and the totals
 
   // Step 6: the listing, copied in one tap.
   await step(page, 6);

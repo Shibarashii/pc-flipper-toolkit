@@ -2375,6 +2375,8 @@ change under `frontend/` or `backend/`, no new dependency.
   prices were too small at 390 px, so that beat is 1.8× (`steps.ts`, no re-record needed).
   One more Vitest test, written first: only steps 3–6 have a beat, the shop results hold
   longest.
+- Changed 2026-11-29: the profit beat frames the whole Summary (320×419 px, from its heading
+  to "Saved on parts"), not just the profit, which cut the totals off. Render 56.9 s.
 
 ### Checkpoint 27: Zooms only where they help
 - [ ] The spec's success criteria 1–5 pass on the final MP4
