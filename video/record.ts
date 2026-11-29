@@ -105,14 +105,24 @@ async function typeInto(page: Page, field: Locator, text: string, fast = false) 
   }
 }
 
-/** A focus beat (specs/demo-video.md#look): the cursor rests just right of the element, so it
- * doesn't hide it; then the page and cursor stay still while the camera eases in, holds for
- * the step's `focus.hold` and eases back out. */
-async function focus(page: Page, target: Locator) {
+/** A focus beat (specs/demo-video.md#look) on the box around the targets: the cursor rests just
+ * right of it, so it doesn't hide them; then the page and cursor stay still while the camera
+ * eases in, holds for the step's `focus.hold` and eases back out. */
+async function focus(page: Page, ...targets: Locator[]) {
   const last = events.findLast((e) => e.type === "step");
   const beat = last?.type === "step" ? captions[last.step].focus : undefined;
   if (!beat) throw new Error(`Step ${last?.type === "step" ? last.step : 0} has no focus in steps.ts`);
-  const box = await reveal(page, target);
+  await reveal(page, targets[0]);
+  const boxes = await Promise.all(targets.map((t) => t.boundingBox()));
+  if (boxes.some((b) => !b)) throw new Error(`Not on screen: ${targets}`);
+  const x = Math.min(...boxes.map((b) => b!.x));
+  const y = Math.min(...boxes.map((b) => b!.y));
+  const box = {
+    x,
+    y,
+    width: Math.max(...boxes.map((b) => b!.x + b!.width)) - x,
+    height: Math.max(...boxes.map((b) => b!.y + b!.height)) - y,
+  };
   await moveTo(page, box.x + box.width + 24, box.y + box.height / 2, 600);
   await pause(page, (STILL + MOVE) * 1000);
   const t = now();
@@ -249,7 +259,12 @@ async function steps(page: Page) {
   await typeInto(page, bundle.getByPlaceholder("Price ₱"), "7500");
   await click(page, bundle.getByRole("button", { name: "Save" }), 500);
   await bundle.waitFor({ state: "detached" });
-  await pause(page, 500);
+  // The new bundle's row: its name, shop and price, and what's left to assign.
+  await focus(
+    page,
+    page.getByText("Board + PSU", { exact: true }).filter({ visible: true }).first(),
+    page.getByText("₱7,500.00 not assigned").filter({ visible: true }),
+  );
 
   // Step 4: a motherboard from today's shop prices, then a PSU typed in quickly.
   await step(page, 4);
@@ -269,7 +284,7 @@ async function steps(page: Page) {
   await inStock.waitFor({ timeout: 15_000 }).catch(() => {
     throw new Error('No in-stock "H610M" in today\'s shop copy: change the search word in record.ts');
   });
-  await pause(page, 700);
+  await focus(page, page.getByRole("listbox", { name: "Shop products" }));
   await click(page, inStock, 550);
   await pause(page, 300);
   await choose(page, part.getByLabel("Category"), "Motherboard");
@@ -295,7 +310,7 @@ async function steps(page: Page) {
   const summary = page.getByRole("region", { name: "Summary", exact: true });
   const margin = summary.getByText(/% margin$/);
   await margin.waitFor();
-  await focus(page, margin.locator("..")); // the profit, its label and the margin
+  await focus(page, summary); // the whole Summary: the profit, the margin and the totals
 
   // Step 6: the listing, copied in one tap.
   await step(page, 6);
@@ -304,7 +319,7 @@ async function steps(page: Page) {
   await pause(page, 900);
   await click(page, dialog.getByRole("button", { name: "Copy", exact: true }), 550);
   await dialog.getByText("Copied").waitFor();
-  await pause(page, 1300);
+  await focus(page, dialog.getByRole("textbox"), dialog.getByText("Copied")); // the listing text
   await step(page); // the last caption too, before the end card
 }
 

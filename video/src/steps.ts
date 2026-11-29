@@ -8,10 +8,10 @@ type Focus = { zoom: number; hold: number };
 export const steps: Record<number, { caption: string; focus?: Focus }> = {
   1: { caption: "Flip PCs? Know what each one really made you." }, // Try the demo
   2: { caption: "Every flip in one place" }, // the build's row
-  3: { caption: "Bought a bundle? Log it as one price." }, // the bundle's fields
-  4: { caption: "Check today's shop prices" }, // the part form and its shop results
+  3: { caption: "Bought a bundle? Log it as one price.", focus: { zoom: 1.5, hold: 2.5 } }, // the bundle's row
+  4: { caption: "Check today's shop prices", focus: { zoom: 1.8, hold: 3 } }, // the shop results (the smallest text)
   5: { caption: "Know your profit, to the peso", focus: { zoom: 1.5, hold: 2.5 } }, // the profit
-  6: { caption: "Post the listing in one tap" }, // the listing dialog
+  6: { caption: "Post the listing in one tap", focus: { zoom: 1.5, hold: 2.5 } }, // the listing dialog
   7: { caption: "Track your profit on every PC you flip" }, // the end card
 };
 
